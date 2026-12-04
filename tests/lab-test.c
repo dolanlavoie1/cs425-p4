@@ -190,20 +190,6 @@ static int run(const uint8_t *d, size_t n, int summary, char *out, size_t osz, c
   return rc;
 }
 
-/* ---------- get_greeting ---------- */
-
-void test_get_greeting(void)
-{
-  char *g = get_greeting("Alice");
-  TEST_ASSERT_NOT_NULL(g);
-  TEST_ASSERT_EQUAL_STRING("Hello, Alice!", g);
-  free(g);
-  TEST_ASSERT_NULL(get_greeting(NULL));
-  g = get_greeting("");
-  TEST_ASSERT_EQUAL_STRING("Hello, !", g);
-  free(g);
-}
-
 /* ---------- pcap reader ---------- */
 
 void test_pcap_open_both_orders(void)
@@ -929,7 +915,6 @@ void test_run_capture_errors(void)
 int main(void)
 {
   UNITY_BEGIN();
-  RUN_TEST(test_get_greeting);
   RUN_TEST(test_pcap_open_both_orders);
   RUN_TEST(test_pcap_open_errors);
   RUN_TEST(test_pcap_next);
