@@ -31,13 +31,13 @@ There were never any disagreements between Wireshark and my own parser. The only
 | UDP 68.85.2.101:41337 <> 64.233.169.105:33434 | 1 | 82 | 1 | 82 |
 
 Why do the first DHCP messages come from 0.0.0.0 and go to 255.255.255.255? <br>
-The first DHCP messages are from 0.0.0.0 to 255.255.255.255 because the device does not yet hold an address, and it does not know the address of the router. Instead, it has to broadcast to 255.255.255.255. 
+The laptop has no IP address yet, so it uses 0.0.0.0 as its source, and it does not know where the DHCP server is, so it sends to the broadcast address 255.255.255.255 (frames 1 and 3). 
 
 The ARP request is 42 bytes and the reply is 60. Why?<br>
-The ARP request is 42 bytes because it is 14 bytes from the Ethernet frame at 28 bytes from the ARP. The ARP reply is 60 because it is padded to the 60 byte Ethernet minimum. 
+The request is 14 bytes of Ethernet header plus 28 bytes of ARP, which is 42. The laptop sent it, and the capture was taken before the network card padded the frame to the 60 byte minimum. The reply (frame 7) was received, so it already carried 18 bytes of padding.
 
 Which frame has a bad checksum, and what did TCP do about it? Name the frames.<br>
-Frame 15 had a bad checksum. It was discarded, and the ack was not advanced. Frame 16 carried the next data, but the previous ack was still being asked for, which was sent in frame 17. The bytes were then retransmitted in frame 18 with a good checksum. 
+Frame 15 has a bad checksum, so the laptop discarded it and never acknowledged its data. Frame 16 arrived after the gap, so the laptop sent a duplicate ACK for the same sequence number in frame 17. The server retransmitted the lost 1460 bytes in frame 18 with a good checksum, and frame 19 acknowledged everything.
 
 What is frame 24, and what made the router send it?<br>
-Frame 24 is a ICMP time exceeded message, and it was sent because frame 23 was a UDP probe with a TTL of 1. When the TTL reached 0, frame 24 was sent back. 
+Frame 24 is an ICMP time exceeded message from the router at 68.85.2.1. It answers the UDP probe in frame 23, which was sent with a TTL of 1, so the router decremented the TTL to 0, dropped the packet, and reported back.
